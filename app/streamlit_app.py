@@ -76,7 +76,9 @@ st.caption(
     "use delivered orders only. Late = delivered after the estimated date."
 )
 
-tab1, tab2, tab3 = st.tabs(["Overview", "Delivery Performance", "Data Quality"])
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["Overview", "Delivery Performance", "Data Quality", "Sellers"]
+)
 
 # ---------- Tab 1: Overview ----------
 with tab1:
@@ -153,3 +155,38 @@ with tab3:
         dq[["category", "check_name", "issues_found", "status", "note"]],
         hide_index=True,
     )
+
+# ---------- Tab 4: Sellers ----------
+with tab4:
+    st.subheader("Seller performance")
+    st.caption("All-time figures. Not affected by the sidebar filters.")
+    sellers = run_query("SELECT * FROM v_seller_performance")
+
+    min_orders = st.slider("Minimum delivered orders per seller", 10, 200, 50)
+    eligible = sellers[sellers["delivered_orders"] >= min_orders]
+
+    left, right = st.columns(2)
+    left.markdown("**Top 10 sellers by revenue**")
+    left.dataframe(
+        sellers.sort_values("revenue_rank").head(10)[
+            ["revenue_rank", "seller_id", "seller_state", "revenue",
+             "pct_late", "avg_review_score"]
+        ],
+        hide_index=True,
+    )
+    right.markdown(f"**10 slowest sellers (% late, min {min_orders} delivered orders)**")
+    right.dataframe(
+        eligible.sort_values("pct_late", ascending=False).head(10)[
+            ["seller_id", "seller_state", "delivered_orders",
+             "pct_late", "avg_review_score"]
+        ],
+        hide_index=True,
+    )
+
+    st.plotly_chart(
+        px.scatter(eligible, x="pct_late", y="avg_review_score",
+                   size="orders", hover_data=["seller_id", "seller_state"],
+                   title="Sellers: late % vs average review score"),
+    )
+
+# ---------- To run the app: python -m streamlit run app/streamlit_app.py ----------

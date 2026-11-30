@@ -9,5 +9,9 @@ con = duckdb.connect("olist.duckdb", read_only=True)
 def q(sql):
     return con.execute(sql).df()
 
-print(q("SELECT category, check_name, issues_found FROM v_data_quality_checks"))
-print(q("SELECT * FROM v_monthly_delivery ORDER BY month"))
+
+print(q("""
+    SELECT (SELECT SUM(price) FROM raw_order_items) AS raw_revenue,
+           (SELECT SUM(revenue) FROM v_seller_performance) AS seller_view_revenue
+"""))
+print(q("SELECT * FROM v_seller_performance ORDER BY revenue_rank LIMIT 5"))

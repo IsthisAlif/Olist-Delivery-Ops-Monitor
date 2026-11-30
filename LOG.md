@@ -30,3 +30,9 @@
 - **Found:** revenue chart dropped to ~0 in Sep-Oct 2018
 - **Cause:** dataset ends mid-Oct 2018, so those months are partial
 - **Decision:** default view ends at Aug 2018; users can still widen the range
+
+## Entry 7: Seller ranking view
+- **Built:** v_seller_performance using RANK() overall and per state
+- **Risk:** sellers with few orders give misleading late %
+- **Decision:** minimum-orders slider so rankings aren't driven by tiny samples
+- **Verified:** seller view revenue = raw revenue
