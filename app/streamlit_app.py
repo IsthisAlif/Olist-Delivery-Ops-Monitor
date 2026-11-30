@@ -6,7 +6,7 @@ import plotly.express as px
 import streamlit as st
 
 # ---------- Setup ----------
-DB_PATH = Path(__file__).resolve().parent.parent / "olist.duckdb"
+DATA_DIR = Path(__file__).resolve().parent.parent / "app_data"
 
 st.set_page_config(page_title="Olist Delivery Operations Monitor", layout="wide")
 st.title("Olist Delivery Operations Monitor")
@@ -14,21 +14,14 @@ st.caption("Built on SQL views in DuckDB. Source: Olist Brazilian E-Commerce dat
 
 
 @st.cache_data
-def run_query(sql):
-    """Run a SQL query against the database and return a DataFrame (cached)."""
-    con = duckdb.connect(str(DB_PATH), read_only=True)
-    try:
-        return con.execute(sql).df()
-    finally:
-        con.close()
+def load(name):
+    """Load one exported table (Parquet) and return a DataFrame (cached)."""
+    path = (DATA_DIR / f"{name}.parquet").as_posix()
+    return duckdb.sql(f"SELECT * FROM read_parquet('{path}')").df()
 
 
-# ---------- Load data from the views ----------
-orders = run_query("""
-    SELECT order_id, purchased_at, is_delivered, delivery_days,
-           days_vs_estimate, customer_state, item_revenue, avg_review_score
-    FROM v_order_summary
-""")
+# ---------- Load data ----------
+orders = load("order_summary")
 orders["month"] = orders["purchased_at"].dt.to_period("M").dt.to_timestamp()
 
 # ---------- Sidebar filters ----------
@@ -147,7 +140,7 @@ with tab2:
 with tab3:
     st.subheader("Automated data quality checks")
     st.write("Each check is a SQL query. `0` issues means the check passed.")
-    dq = run_query("SELECT * FROM v_data_quality_checks")
+    dq = load("data_quality_checks")
     dq["status"] = dq["issues_found"].apply(
         lambda n: "Pass" if n == 0 else "Flagged"
     )
@@ -160,7 +153,7 @@ with tab3:
 with tab4:
     st.subheader("Seller performance")
     st.caption("All-time figures. Not affected by the sidebar filters.")
-    sellers = run_query("SELECT * FROM v_seller_performance")
+    sellers = load("seller_performance")
 
     min_orders = st.slider("Minimum delivered orders per seller", 10, 200, 50)
     eligible = sellers[sellers["delivered_orders"] >= min_orders]
@@ -189,4 +182,4 @@ with tab4:
                    title="Sellers: late % vs average review score"),
     )
 
-# ---------- To run the app: python -m streamlit run app/streamlit_app.py ----------
+# To run: python -m streamlit run app/streamlit_app.py

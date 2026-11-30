@@ -41,3 +41,8 @@
 - **Found:** late orders score 2.27 vs 4.29 on-time; AL has 21.4% late
 - **Verified:** 6,534 + 89,936 = 96,470 delivered orders, matches earlier checks
 - **Caution:** worded findings as associations, not causes
+
+## Entry 9: Deployment
+- **Problem:** the DuckDB file and raw CSVs can't go to GitHub
+- **Fix:** exported only the three view outputs the app needs to Parquet
+- **Verified:** the live app shows the same KPIs as the local one
