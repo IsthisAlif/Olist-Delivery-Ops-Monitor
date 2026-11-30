@@ -16,3 +16,7 @@
 - **Fix:** aggregated child tables to order level first
 - **Verified:** view has 99,441 unique orders; view revenue = raw revenue
 
+## Entry 4: Quality checks
+- **Built:** a SQL view that runs 9 checks (reconciliation, integrity, anomalies)
+- **Found:** ___ (fill in your real findings)
+- **Decision:** flagged bad rows instead of deleting them, so the raw data stays untouched
