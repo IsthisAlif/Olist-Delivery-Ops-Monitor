@@ -36,7 +36,7 @@ st.sidebar.header("Filters")
 
 month_options = sorted(pd.to_datetime(orders["month"].unique()))
 default_start = pd.Timestamp("2017-01-01")
-default_end = pd.Timestamp("2018-08-01")
+default_end = pd.Timestamp("2018-08-01")  # Sep-Oct 2018 are partial months
 
 start_month, end_month = st.sidebar.select_slider(
     "Purchase month range",
@@ -46,7 +46,9 @@ start_month, end_month = st.sidebar.select_slider(
 )
 
 all_states = sorted(orders["customer_state"].dropna().unique())
-states = st.sidebar.multiselect("Customer state", all_states, default=all_states)
+states = st.sidebar.multiselect("Customer state (empty = all)", all_states)
+if not states:
+    states = all_states
 
 filtered = orders[
     (orders["month"] >= start_month)
@@ -68,6 +70,11 @@ c2.metric("Item revenue", f"R$ {filtered['item_revenue'].sum():,.0f}")
 c3.metric("Avg delivery time", f"{delivered['delivery_days'].mean():.1f} days")
 c4.metric("Late deliveries", f"{delivered['late'].mean() * 100:.1f}%")
 c5.metric("Avg review score", f"{delivered['avg_review_score'].mean():.2f} / 5")
+
+st.caption(
+    "Orders and revenue include all statuses. Delivery time, late % and review score "
+    "use delivered orders only. Late = delivered after the estimated date."
+)
 
 tab1, tab2, tab3 = st.tabs(["Overview", "Delivery Performance", "Data Quality"])
 
