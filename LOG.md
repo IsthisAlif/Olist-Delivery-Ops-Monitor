@@ -20,3 +20,13 @@
 - **Built:** a SQL view that runs 9 checks (reconciliation, integrity, anomalies)
 - **Found:** ___ (fill in your real findings)
 - **Decision:** flagged bad rows instead of deleting them, so the raw data stays untouched
+
+## Entry 5: Streamlit app
+- **Built:** 3-tab app reading only from SQL views, with month and state filters
+- **Decision:** default to Jan 2017 onward because 2016 months have too few orders to be reliable
+- **Verified:** KPI totals with all filters on match the SQL queries in the terminal
+
+## Entry 6: Incomplete months
+- **Found:** revenue chart dropped to ~0 in Sep-Oct 2018
+- **Cause:** dataset ends mid-Oct 2018, so those months are partial
+- **Decision:** default view ends at Aug 2018; users can still widen the range
