@@ -1,26 +1,26 @@
 import duckdb
+
 con = duckdb.connect("olist.duckdb", read_only=True)
 
 def q(sql):
     return con.execute(sql).df()
 
-# 1. What columns does the orders table have, and what types?
-print(q("DESCRIBE raw_orders"))
+# Check 1: view should have exactly one row per order (99,441)
+print(q("SELECT COUNT(*) AS rows, COUNT(DISTINCT order_id) AS unique_orders FROM v_order_summary"))
 
-# 2. Peek at the data
-print(q("SELECT * FROM raw_orders LIMIT 5"))
-
-# 3. How many orders in each status?
+# Check 2: revenue in the view should equal revenue in the raw table
 print(q("""
-    SELECT order_status, COUNT(*) AS orders
-    FROM raw_orders
-    GROUP BY order_status
-    ORDER BY orders DESC
+    SELECT
+        (SELECT SUM(price) FROM raw_order_items) AS raw_revenue,
+        (SELECT SUM(item_revenue) FROM v_order_summary) AS view_revenue
 """))
 
-# 4. Date range of the data
+# Check 3: how late are deliveries?
 print(q("""
-    SELECT MIN(order_purchase_timestamp) AS first_order,
-           MAX(order_purchase_timestamp) AS last_order
-    FROM raw_orders
+    SELECT
+        COUNT(*) AS delivered_orders,
+        ROUND(AVG(delivery_days), 1) AS avg_delivery_days,
+        ROUND(100.0 * AVG(CASE WHEN days_vs_estimate > 0 THEN 1 ELSE 0 END), 1) AS pct_late
+    FROM v_order_summary
+    WHERE is_delivered
 """))
