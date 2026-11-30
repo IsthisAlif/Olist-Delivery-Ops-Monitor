@@ -36,3 +36,8 @@
 - **Risk:** sellers with few orders give misleading late %
 - **Decision:** minimum-orders slider so rankings aren't driven by tiny samples
 - **Verified:** seller view revenue = raw revenue
+
+## Entry 8: Insights
+- **Found:** late orders score 2.27 vs 4.29 on-time; AL has 21.4% late
+- **Verified:** 6,534 + 89,936 = 96,470 delivered orders, matches earlier checks
+- **Caution:** worded findings as associations, not causes
