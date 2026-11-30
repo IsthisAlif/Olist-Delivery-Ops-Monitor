@@ -15,3 +15,4 @@
 - **Risk:** joining orders to items directly would duplicate rows and inflate revenue
 - **Fix:** aggregated child tables to order level first
 - **Verified:** view has 99,441 unique orders; view revenue = raw revenue
+
